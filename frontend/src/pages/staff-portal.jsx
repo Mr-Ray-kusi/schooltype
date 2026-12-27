@@ -517,21 +517,29 @@ const StaffPortal = () => {
   if (!sessionToken || !staff) {
     return (
       <div className={`relative min-h-dvh overflow-x-clip overflow-y-auto ${liteMode ? 'lite-shell bg-slate-100 text-slate-900' : 'bg-slate-950 text-white'}`}>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 55% 40% at 50% 0%, rgba(52,152,219,0.18), transparent 55%), #020617',
-          }}
-        />
+        {!liteMode && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 55% 40% at 50% 0%, rgba(52,152,219,0.18), transparent 55%), #020617',
+            }}
+          />
+        )}
         <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
           <div className="mb-6 flex justify-end">{themeToggle}</div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300/90">Staff portal</p>
-          <h1 className="mt-2 font-display text-3xl font-bold">{schoolName}</h1>
+          <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${liteMode ? 'text-sky-700' : 'text-sky-300/90'}`}>
+            Staff portal
+          </p>
+          <h1 className={`mt-2 font-display text-3xl font-bold ${liteMode ? 'text-slate-900' : 'text-white'}`}>
+            {schoolName}
+          </h1>
           <form
             onSubmit={handleLogin}
-            className="mt-8 space-y-4 rounded-3xl border border-slate-700/80 bg-slate-900/70 p-6"
+            className={`mt-8 space-y-4 rounded-3xl border p-6 ${
+              liteMode ? 'border-slate-200 bg-white' : 'border-slate-700/80 bg-slate-900/70'
+            }`}
           >
             <div>
               <label className="mb-1.5 block text-sm text-slate-300">Access code</label>

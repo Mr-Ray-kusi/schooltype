@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import PlanPendingBanner from '../components/PlanPendingBanner';
 import axios from 'axios';
 import { useAuth } from '../contexts/authcontext';
@@ -19,6 +20,9 @@ import {
   DollarSign,
   Receipt,
   Landmark,
+  UserPlus,
+  ScanLine,
+  CirclePlus,
 } from 'lucide-react';
 
 const formatGlanceMoney = (amount) =>
@@ -208,6 +212,37 @@ const Dashboard = () => {
     return includesPlanFeature(item.feature);
   });
 
+  const quickActions = [
+    {
+      title: 'Add student',
+      description: 'Create a student record',
+      to: '/add-student',
+      icon: UserPlus,
+      feature: 'add-student',
+    },
+    {
+      title: 'Take attendance',
+      description: 'Open today’s register',
+      to: '/attendance',
+      icon: ScanLine,
+      feature: 'attendance',
+    },
+    {
+      title: 'Record payment',
+      description: 'Add a fee receipt',
+      to: '/fees-paid',
+      icon: CirclePlus,
+      feature: 'fees-paid',
+    },
+    {
+      title: 'Report cards',
+      description: 'Review academic reports',
+      to: '/report-cards',
+      icon: FileText,
+      feature: 'report-cards',
+    },
+  ].filter((action) => includesPlanFeature(action.feature));
+
   return (
     <>
       <div className="dashboard-page relative font-dashboard">
@@ -250,6 +285,58 @@ const Dashboard = () => {
             )}
           </div>
         </header>
+
+        {quickActions.length > 0 && (
+          <section className="mb-5 md:mb-6" aria-label="Quick actions">
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                Quick actions
+              </h2>
+              {!locked ? (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                  Ready
+                </span>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                const content = (
+                  <>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-400/20 bg-sky-500/10 text-sky-300">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-100">{action.title}</p>
+                      <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">
+                        {action.description}
+                      </p>
+                    </div>
+                  </>
+                );
+
+                return locked ? (
+                  <div
+                    key={action.title}
+                    aria-disabled="true"
+                    className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-700/70 bg-slate-900/30 px-3 py-3 opacity-60"
+                  >
+                    {content}
+                  </div>
+                ) : (
+                  <Link
+                    key={action.title}
+                    to={action.to}
+                    className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-3 transition hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-slate-800/70 hover:shadow-lg hover:shadow-sky-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  >
+                    {content}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section className="mb-5 md:mb-6">
           <div className="mb-3">

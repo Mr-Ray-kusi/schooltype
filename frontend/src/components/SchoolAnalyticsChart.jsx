@@ -145,41 +145,41 @@ const SchoolAnalyticsChart = () => {
   const preview = previews[selected.id] || [];
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#141416] p-3 shadow-[0_0_80px_rgba(52,152,219,0.08)] md:rounded-3xl md:p-7">
-      <div className="chart-animated-bg pointer-events-none absolute inset-0 opacity-50" />
+    <section className="school-performance-card relative overflow-hidden rounded-2xl border border-slate-200 bg-[#fff] p-3 shadow-sm md:rounded-3xl md:p-7">
       <div className="relative z-10">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
           <div className="min-w-0">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 md:text-xs">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 md:text-xs">
               School performance
             </h2>
-            <p className="mt-1.5 text-lg font-semibold text-white md:mt-2 md:text-2xl">{selected.title}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-400 md:mt-2 md:gap-2 md:text-sm">
-              <span className="text-base font-semibold text-white md:text-lg">{selected.formatValue(latest)}</span>
+            <p className="mt-1.5 text-lg font-semibold text-slate-900 md:mt-2 md:text-2xl">{selected.title}</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 md:mt-2 md:gap-2 md:text-sm">
+              <span className="text-base font-semibold text-slate-800 md:text-lg">
+                {selected.formatValue(latest)}
+              </span>
               <span>· {rangeLabel}</span>
             </div>
           </div>
-          <div className="grid w-full grid-cols-5 gap-1 rounded-xl border border-white/10 bg-zinc-950/70 p-1 md:flex md:w-auto md:shrink-0 md:items-center md:gap-1.5 md:self-start md:rounded-full">
-            {RANGES.map((item) => {
-              const active = range === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setRange(item.id);
-                    setDetailsOpen(false);
-                  }}
-                  className={`min-h-8 rounded-lg px-1.5 text-[11px] font-semibold transition md:min-h-0 md:rounded-full md:px-3 md:py-1.5 md:text-xs ${
-                    active
-                      ? 'bg-gradient-to-r from-sky-500 to-violet-500 text-white'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+          <div className="relative w-full md:w-auto md:shrink-0">
+            <select
+              aria-label="Performance date range"
+              value={range}
+              onChange={(event) => {
+                setRange(event.target.value);
+                setDetailsOpen(false);
+              }}
+              className="chart-range-select min-h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-xs font-medium text-slate-600 shadow-sm outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 md:w-auto"
+            >
+              {RANGES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {RANGE_LABELS[item.id]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+            />
           </div>
         </div>
 
@@ -197,8 +197,8 @@ const SchoolAnalyticsChart = () => {
                 }}
                 className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium leading-tight transition md:min-h-0 md:justify-start md:rounded-full md:px-2.5 md:py-1 md:text-xs ${
                   active
-                    ? 'border-transparent bg-gradient-to-r from-sky-500 to-violet-500 text-white'
-                    : 'border-white/10 bg-zinc-900/70 text-zinc-300 hover:text-white'
+                    ? 'border-blue-200 bg-blue-50 text-blue-700'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <Icon className="hidden h-3.5 w-3.5 shrink-0 md:block" />
@@ -210,39 +210,44 @@ const SchoolAnalyticsChart = () => {
 
         <div className="mt-4 md:mt-6">
           {loading && !data ? (
-            <p className="py-16 text-center text-sm text-slate-400">Loading school chart…</p>
+            <p className="py-16 text-center text-sm text-slate-500">Loading school chart…</p>
           ) : (
-            <PerformanceChart points={series} unit={data?.chart?.unit || 'day'} formatValue={selected.formatValue} />
+            <PerformanceChart
+              points={series}
+              unit={data?.chart?.unit || 'day'}
+              formatValue={selected.formatValue}
+              appearance="light"
+            />
           )}
         </div>
 
-        <div className="mt-4 border-t border-white/10 pt-3 md:mt-6 md:pt-4">
+        <div className="mt-4 border-t border-slate-200 pt-3 md:mt-6 md:pt-4">
           <button
             type="button"
             onClick={() => setDetailsOpen((open) => !open)}
-            className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-zinc-950/60 px-3 py-2.5 text-left text-sm text-zinc-200 hover:bg-zinc-900/80"
+            className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100"
             aria-expanded={detailsOpen}
           >
             <span>
               {detailsOpen ? 'Hide' : 'View'} {selected.title.toLowerCase()} records
-              <span className="ml-1.5 text-xs text-zinc-500">({preview.length})</span>
+              <span className="ml-1.5 text-xs text-slate-500">({preview.length})</span>
             </span>
-            <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-400 transition ${detailsOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition ${detailsOpen ? 'rotate-180' : ''}`} />
           </button>
           {detailsOpen ? (
             preview.length === 0 ? (
-              <p className="py-4 text-center text-sm text-zinc-500">
+              <p className="py-4 text-center text-sm text-slate-500">
                 No {selected.title.toLowerCase()} records in this range.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-white/5 rounded-xl border border-white/5 px-3">
+              <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-100 px-3">
                 {preview.map((row) => (
                   <li key={row.id} className="flex items-start justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-white">{row.title || row.name || 'Record'}</p>
-                      <p className="text-sm text-amber-200/90">{row.description || '—'}</p>
+                      <p className="truncate font-medium text-slate-900">{row.title || row.name || 'Record'}</p>
+                      <p className="text-sm text-slate-600">{row.description || '—'}</p>
                     </div>
-                    <span className="shrink-0 text-xs text-zinc-500">{formatTime(row.createdAt)}</span>
+                    <span className="shrink-0 text-xs text-slate-500">{formatTime(row.createdAt)}</span>
                   </li>
                 ))}
               </ul>

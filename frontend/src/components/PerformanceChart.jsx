@@ -66,6 +66,7 @@ const PerformanceChart = ({
   unit = 'day',
   formatValue = (value) => Number(value || 0).toLocaleString(),
   className = '',
+  appearance = 'dark',
 }) => {
   const wrapRef = useRef(null);
   const uid = useId().replace(/:/g, '');
@@ -118,11 +119,20 @@ const PerformanceChart = ({
   };
 
   return (
-    <div ref={wrapRef} className={`relative h-[280px] w-full overflow-hidden rounded-2xl md:h-[340px] ${className}`}>
-      <div className="chart-animated-bg pointer-events-none absolute inset-0" />
-      <div className="chart-orb chart-orb-a -left-10 -top-8 h-52 w-52 bg-sky-500/30" />
-      <div className="chart-orb chart-orb-b -bottom-10 -right-8 h-60 w-60 bg-emerald-500/25" />
-      <div className="chart-orb chart-orb-c left-1/3 top-1/2 h-36 w-72 -translate-x-1/2 -translate-y-1/2 bg-rose-500/20" />
+    <div
+      ref={wrapRef}
+      className={`relative h-[280px] w-full overflow-hidden rounded-2xl md:h-[340px] ${
+        appearance === 'light' ? 'bg-[#fff]' : ''
+      } ${className}`}
+    >
+      {appearance === 'dark' ? (
+        <>
+          <div className="chart-animated-bg pointer-events-none absolute inset-0" />
+          <div className="chart-orb chart-orb-a -left-10 -top-8 h-52 w-52 bg-sky-500/30" />
+          <div className="chart-orb chart-orb-b -bottom-10 -right-8 h-60 w-60 bg-emerald-500/25" />
+          <div className="chart-orb chart-orb-c left-1/3 top-1/2 h-36 w-72 -translate-x-1/2 -translate-y-1/2 bg-rose-500/20" />
+        </>
+      ) : null}
       <svg
         viewBox={`0 0 ${size.w} ${size.h}`}
         className="relative z-10 h-full w-full overflow-visible"
@@ -138,13 +148,21 @@ const PerformanceChart = ({
       >
         <defs>
           <linearGradient id={`area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3498DB" stopOpacity="0.38" />
-            <stop offset="70%" stopColor="#3498DB" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#3498DB" stopOpacity="0" />
+            <stop
+              offset="0%"
+              stopColor={appearance === 'light' ? '#3b82f6' : '#3498DB'}
+              stopOpacity={appearance === 'light' ? '0.22' : '0.38'}
+            />
+            <stop
+              offset="70%"
+              stopColor={appearance === 'light' ? '#3b82f6' : '#3498DB'}
+              stopOpacity="0.06"
+            />
+            <stop offset="100%" stopColor={appearance === 'light' ? '#3b82f6' : '#3498DB'} stopOpacity="0" />
           </linearGradient>
           <linearGradient id={`line-${uid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#3498DB" />
-            <stop offset="100%" stopColor="#27AE60" />
+            <stop offset="0%" stopColor={appearance === 'light' ? '#3478d4' : '#3498DB'} />
+            <stop offset="100%" stopColor={appearance === 'light' ? '#3478d4' : '#27AE60'} />
           </linearGradient>
           <filter id={`glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="4.5" result="blur" />
@@ -162,10 +180,15 @@ const PerformanceChart = ({
               x2={size.w - layout.pad.r}
               y1={tick.y}
               y2={tick.y}
-              stroke="rgba(255,255,255,0.06)"
+              stroke={appearance === 'light' ? '#edf1f5' : 'rgba(255,255,255,0.06)'}
               strokeWidth="1"
             />
-            <text x={layout.pad.l - 10} y={tick.y + 4} textAnchor="end" className="fill-zinc-500 text-[11px]">
+            <text
+              x={layout.pad.l - 10}
+              y={tick.y + 4}
+              textAnchor="end"
+              className={`${appearance === 'light' ? 'fill-slate-400' : 'fill-zinc-500'} text-[11px]`}
+            >
               {tick.label}
             </text>
           </g>
@@ -178,7 +201,7 @@ const PerformanceChart = ({
               x={point.x}
               y={size.h - 12}
               textAnchor="middle"
-              className="fill-zinc-500 text-[11px]"
+              className={`${appearance === 'light' ? 'fill-slate-400' : 'fill-zinc-500'} text-[11px]`}
             >
               {point.label}
             </text>
@@ -190,10 +213,10 @@ const PerformanceChart = ({
           <path
             d={layout.line}
             fill="none"
-            stroke={`url(#line-${uid})`}
-            strokeWidth="3"
+            stroke={appearance === 'light' ? '#3478d4' : `url(#line-${uid})`}
+            strokeWidth={appearance === 'light' ? '2.5' : '3'}
             strokeLinecap="round"
-            filter={`url(#glow-${uid})`}
+            filter={appearance === 'light' ? undefined : `url(#glow-${uid})`}
           />
         ) : null}
 
@@ -204,27 +227,48 @@ const PerformanceChart = ({
               x2={active.x}
               y1={layout.pad.t}
               y2={layout.pad.t + layout.innerH}
-              stroke="rgba(255,255,255,0.45)"
+              stroke={appearance === 'light' ? '#94a3b8' : 'rgba(255,255,255,0.45)'}
               strokeDasharray="4 5"
             />
-            <circle cx={active.x} cy={active.y} r="8" fill="#27AE60" opacity="0.22" />
-            <circle cx={active.x} cy={active.y} r="4.5" fill="#82e0aa" stroke="#fff" strokeWidth="1.5" />
+            <circle
+              cx={active.x}
+              cy={active.y}
+              r="8"
+              fill={appearance === 'light' ? '#3478d4' : '#27AE60'}
+              opacity="0.22"
+            />
+            <circle
+              cx={active.x}
+              cy={active.y}
+              r="4.5"
+              fill={appearance === 'light' ? '#3478d4' : '#82e0aa'}
+              stroke="#fff"
+              strokeWidth="1.5"
+            />
           </>
         ) : null}
       </svg>
 
       {active ? (
         <div
-          className="pointer-events-none absolute z-10 min-w-[8.5rem] rounded-xl border border-white/10 bg-zinc-950/95 px-3 py-2 shadow-xl shadow-fuchsia-500/10"
+          className={`pointer-events-none absolute z-10 min-w-[8.5rem] rounded-xl border px-3 py-2 shadow-xl ${
+            appearance === 'light'
+              ? 'border-slate-200 bg-white shadow-slate-900/10'
+              : 'border-white/10 bg-zinc-950/95 shadow-fuchsia-500/10'
+          }`}
           style={{
             left: `${Math.min(Math.max((active.x / size.w) * 100, 14), 86)}%`,
             top: `${Math.max(8, (active.y / size.h) * 100 - 18)}%`,
             transform: 'translate(-50%, -100%)',
           }}
         >
-          <p className="text-[11px] text-zinc-400">{formatChartDate(active.t, unit)}</p>
+          <p className={`text-[11px] ${appearance === 'light' ? 'text-slate-500' : 'text-zinc-400'}`}>
+            {formatChartDate(active.t, unit)}
+          </p>
           <div className="mt-1 flex items-center gap-2">
-            <p className="text-sm font-semibold text-white">{formatValue(active.value)}</p>
+            <p className={`text-sm font-semibold ${appearance === 'light' ? 'text-slate-900' : 'text-white'}`}>
+              {formatValue(active.value)}
+            </p>
           </div>
         </div>
       ) : null}

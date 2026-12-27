@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { parseListResponse } from '../utils/listApi.js';
 import { displayStudentId } from '../utils/displayStudentId';
 import { isTerminalMomoStatus } from '../utils/momoCharge';
+import { startSerialPoll } from '../utils/serialPoll';
 
 const formatGhs = (value) =>
   `GHS ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -187,11 +188,10 @@ const RecordFeePaymentModal = ({
       }
     };
 
-    poll();
-    const id = window.setInterval(poll, 2500);
+    const stopPolling = startSerialPoll(poll, 2500);
     return () => {
       cancelled = true;
-      window.clearInterval(id);
+      stopPolling();
       if (timeout) window.clearTimeout(timeout);
     };
   }, [momoPrompt?.reference, momoPrompt?.needs_code]);

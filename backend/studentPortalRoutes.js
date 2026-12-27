@@ -54,10 +54,18 @@ import {
   verifyStudentPortalPassword,
 } from './studentPortalStore.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this';
+const JWT_SECRET = process.env.JWT_SECRET || '';
 const STUDENT_REFRESH_TTL_SEC = 4 * 60 * 60;
 
+function rejectStudentPortalAuthWhenJwtSecretIsWeak(res) {
+  const normalizedSecret = JWT_SECRET.trim();
+  if (normalizedSecret.length >= 32 && normalizedSecret !== 'your-secret-key-change-this') return false;
+  res.status(503).json({ error: 'Student portal authentication is temporarily unavailable' });
+  return true;
+}
+
 function authenticateStudentPortal(req, res, next) {
+  if (rejectStudentPortalAuthWhenJwtSecretIsWeak(res)) return;
   const token = readStudentAccessToken(req);
   if (!token) return res.status(401).json({ error: 'Sign in with your student ID and password' });
   jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, payload) => {
@@ -462,6 +470,7 @@ export function registerStudentPortalRoutes(app, { authenticateToken, enforcePla
 
   app.post('/api/student-portal/login', async (req, res) => {
     try {
+      if (rejectStudentPortalAuthWhenJwtSecretIsWeak(res)) return;
       const schoolId = String(req.body?.schoolId || '').trim();
       const studentCode = String(req.body?.studentId || req.body?.rollNumber || '').trim();
       const password = String(req.body?.password || '').trim();

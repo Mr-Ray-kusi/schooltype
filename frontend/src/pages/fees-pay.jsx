@@ -5,6 +5,7 @@ import { ArrowLeft, Building2, CreditCard, Landmark, Loader2, Smartphone } from 
 import MarketingChrome from '../components/MarketingChrome';
 import { displayStudentId } from '../utils/displayStudentId';
 import { isTerminalMomoStatus } from '../utils/momoCharge';
+import { startSerialPoll } from '../utils/serialPoll';
 
 const MOMO_PROVIDERS = [
   { id: 'mtn', label: 'MTN MoMo' },
@@ -247,11 +248,10 @@ const FeesPay = () => {
         // Keep waiting while Paystack finalizes the charge.
       }
     };
-    poll();
-    const interval = window.setInterval(poll, 2500);
+    const stopPolling = startSerialPoll(poll, 2500);
     return () => {
       cancelled = true;
-      window.clearInterval(interval);
+      stopPolling();
       if (timeout) window.clearTimeout(timeout);
     };
   }, [momoPrompt?.reference, momoPrompt?.needs_code, abortPayment]);

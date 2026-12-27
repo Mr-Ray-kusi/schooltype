@@ -11,12 +11,13 @@ import {
   recordStudentPortalFailure,
   studentPortalLocked,
 } from '../studentPortalStore.js';
-import { portalDirectorySchools, portalSchoolsSearchTerm, studentPortalDetails } from '../studentPortalRoutes.js';
 
 process.env.JWT_SECRET =
   process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32
     ? process.env.JWT_SECRET
     : 'test-secret-key-change-this-32chars!!';
+
+const { portalDirectorySchools, portalSchoolsSearchTerm, studentPortalDetails } = await import('../studentPortalRoutes.js');
 
 test('the student portal lists every school without asking for a search first', () => {
   assert.equal(portalSchoolsSearchTerm(''), '');
@@ -44,6 +45,50 @@ test('registered schools stay on the student portal list before a plan is approv
   );
   assert.equal(schools.find((school) => school.id === 'logo').logo_url, null);
   assert.equal(schools.find((school) => school.id === 'pending').id, 'pending');
+});
+
+test('student portal authentication is unavailable without a strong JWT secret', async () => {
+  const configuredSecret = process.env.JWT_SECRET;
+  delete process.env.JWT_SECRET;
+
+  try {
+    const { registerStudentPortalRoutes } = await import(`../studentPortalRoutes.js?missing-secret=${Date.now()}`);
+    let loginHandler;
+    let sessionGuard;
+    const app = {
+      get(path, ...handlers) {
+        if (path === '/api/student-portal/me') sessionGuard = handlers[0];
+      },
+      post(path, ...handlers) {
+        if (path === '/api/student-portal/login') loginHandler = handlers[handlers.length - 1];
+      },
+    };
+    registerStudentPortalRoutes(app, {});
+
+    const response = {
+      statusCode: null,
+      body: null,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+        return this;
+      },
+    };
+
+    await loginHandler({ body: {} }, response);
+    assert.equal(response.statusCode, 503);
+    assert.match(response.body.error, /temporarily unavailable/);
+
+    const protectedResponse = { ...response, statusCode: null, body: null };
+    sessionGuard({}, protectedResponse, () => assert.fail('Weak-secret sessions must not be accepted'));
+    assert.equal(protectedResponse.statusCode, 503);
+    assert.match(protectedResponse.body.error, /temporarily unavailable/);
+  } finally {
+    process.env.JWT_SECRET = configuredSecret;
+  }
 });
 
 test('the student portal shows the same personal details the school keeps on file', () => {

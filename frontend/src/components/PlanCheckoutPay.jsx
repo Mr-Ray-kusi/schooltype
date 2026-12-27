@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { CreditCard, Landmark, Loader2, Smartphone } from 'lucide-react';
+import { startSerialPoll } from '../utils/serialPoll';
 
 const MOMO_PROVIDERS = [
   { id: 'mtn', label: 'MTN MoMo' },
@@ -132,11 +133,10 @@ export default function PlanCheckoutPay({
         // Keep waiting while Paystack finalizes the charge.
       }
     };
-    poll();
-    const interval = window.setInterval(poll, 800);
+    const stopPolling = startSerialPoll(poll, 800);
     return () => {
       cancelled = true;
-      window.clearInterval(interval);
+      stopPolling();
       if (timeout) window.clearTimeout(timeout);
     };
   }, [momoPrompt?.reference, momoPrompt?.needs_code, abortPayment, finishPaid]);
